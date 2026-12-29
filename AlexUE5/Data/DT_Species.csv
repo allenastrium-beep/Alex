@@ -1,0 +1,9 @@
+---,DisplayName,MaxHealth,MoveSpeed,MeshScale,Behavior,bTameable,bIsBoss,AttackDamage,AttackRange,TelegraphDuration,ExhaustDuration,MeatReward,HeadWeakPointSocket
+wolf,"远古灰狼",95,780,0.95,Timid,True,False,16,220,0.6,1.2,1,"HeadSocket"
+mammoth,"长毛猛犸象",420,480,2.1,Charge,False,True,34,420,1.05,2.2,4,"HeadSocket"
+woolly_rhino,"披毛犀",290,560,1.55,Charge,False,False,28,360,0.9,1.9,3,"HeadSocket"
+aurochs,"远古原牛",240,600,1.35,Charge,False,False,24,330,0.85,1.8,2,"HeadSocket"
+short_face_bear,"巨型短面熊",460,640,1.75,Predator,False,True,32,370,0.75,1.7,4,"HeadSocket"
+ground_sloth,"巨型大地懒",310,420,1.55,Charge,False,False,26,340,0.95,2.1,3,"HeadSocket"
+saber_tooth,"剑齿虎",250,820,1.15,Predator,False,False,26,290,0.55,1.4,2,"HeadSocket"
+megalania,"古巨蜥王",540,700,1.85,Predator,False,True,36,400,0.7,1.8,5,"HeadSocket"
