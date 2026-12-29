@@ -29,6 +29,7 @@ var _throw_anim := 0.0
 var _hit_flash := 0.0
 var _anim_time := 0.0
 var _dust_timer := 0.0
+var _sprint_exhausted := false
 
 var _rig: Dictionary = {}
 var _body: Node3D
@@ -361,7 +362,11 @@ func _physics_process(delta: float) -> void:
 		_try_roll(move_dir)
 	_space_held = space_down
 
-	var sprinting := Input.is_physical_key_pressed(KEY_SHIFT) and move_dir.length_squared() > 0.01 and not rolling and not attacking and stamina > 4.0
+	if stamina <= 0.5:
+		_sprint_exhausted = true
+	elif _sprint_exhausted and stamina >= 20.0:
+		_sprint_exhausted = false
+	var sprinting := Input.is_physical_key_pressed(KEY_SHIFT) and move_dir.length_squared() > 0.01 and not rolling and not attacking and not _sprint_exhausted and stamina > 0.5
 
 	if rolling:
 		_roll_timer -= delta
