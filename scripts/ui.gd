@@ -32,13 +32,30 @@ var _boss_name: Label
 var _boss_fill: ColorRect
 var _ending_stats: Label
 
+var _cjk_theme: Theme
+
+static func make_cjk_font() -> SystemFont:
+	var sf := SystemFont.new()
+	sf.font_names = PackedStringArray([
+		"Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei",
+		"PingFang SC", "Hiragino Sans GB", "WenQuanYi Micro Hei", "sans-serif"
+	])
+	sf.font_weight = 500
+	sf.multichannel_signed_distance_field = false
+	return sf
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_cjk_theme = Theme.new()
+	_cjk_theme.default_font = make_cjk_font()
 	_build_hud()
 	_build_title_screen()
 	_build_pause_screen()
 	_build_death_screen()
 	_build_ending_screen()
+	for child in get_children():
+		if child is Control:
+			(child as Control).theme = _cjk_theme
 	set_mode_title(not Game.started)
 
 func _unhandled_input(event: InputEvent) -> void:

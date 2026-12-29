@@ -120,28 +120,30 @@ func _build_environment(biome: int) -> void:
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.68
+	env.ambient_light_energy = 0.36
 	env.fog_enabled = true
 	env.fog_light_color = st["fog"]
 	env.fog_density = st["fog_density"]
 	env.fog_sky_affect = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.88
 	env.glow_enabled = true
-	env.glow_intensity = 0.45
-	env.glow_bloom = 0.18
+	env.glow_intensity = 0.22
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 1.25
 	we.environment = env
 	add_child(we)
 
 	var sun := DirectionalLight3D.new()
 	sun.light_color = st["sun"]
-	sun.light_energy = st["sun_energy"]
+	sun.light_energy = float(st["sun_energy"]) * 0.78
 	sun.shadow_enabled = true
 	sun.rotation_degrees = Vector3(-44, -32, 0)
 	add_child(sun)
 
 	var fill := DirectionalLight3D.new()
 	fill.light_color = st["ambient"]
-	fill.light_energy = 0.42
+	fill.light_energy = 0.24
 	fill.rotation_degrees = Vector3(28, 145, 0)
 	add_child(fill)
 

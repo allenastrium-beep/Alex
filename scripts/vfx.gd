@@ -92,6 +92,7 @@ static func spawn_floating_text(parent: Node, pos: Vector3, text: String, color 
 	lbl.text = text
 	lbl.position = pos + Vector3(randf_range(-0.35, 0.35), 0.0, randf_range(-0.35, 0.35))
 	lbl.font_size = font_size
+	lbl.font = GameUI.make_cjk_font()
 	lbl.outline_size = 10
 	lbl.outline_modulate = Color(0.08, 0.08, 0.12, 0.9)
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED

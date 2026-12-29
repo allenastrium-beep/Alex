@@ -62,12 +62,14 @@ func _ready() -> void:
 
 	_rig = RigBuilder.build_alex()
 	_body = _rig["root"]
+	_body.rotation.y = PI
 	_joints = _rig["joints"]
 	_mats = _rig["materials"]
 	add_child(_body)
 
 	_cam_pivot = Node3D.new()
-	_cam_pivot.position.y = 1.55
+	_cam_pivot.position.y = 1.65
+	_cam_pivot.rotation.x = -0.22
 	add_child(_cam_pivot)
 	_spring_arm = SpringArm3D.new()
 	_spring_arm.spring_length = 6.2

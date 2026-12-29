@@ -4,10 +4,10 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_toon, specular_toon
 uniform vec4 albedo_color : source_color = vec4(0.8, 0.8, 0.8, 1.0);
 uniform vec4 shadow_tint : source_color = vec4(0.32, 0.36, 0.52, 1.0);
 uniform vec4 rim_color : source_color = vec4(1.0, 0.95, 0.82, 1.0);
-uniform float rim_strength : hint_range(0.0, 2.0) = 0.48;
-uniform float rim_power : hint_range(1.0, 8.0) = 3.2;
-uniform float roughness_val : hint_range(0.0, 1.0) = 0.85;
-uniform float specular_strength : hint_range(0.0, 1.0) = 0.12;
+uniform float rim_strength : hint_range(0.0, 2.0) = 0.22;
+uniform float rim_power : hint_range(1.0, 8.0) = 3.4;
+uniform float roughness_val : hint_range(0.0, 1.0) = 0.88;
+uniform float specular_strength : hint_range(0.0, 1.0) = 0.08;
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_strength : hint_range(0.0, 5.0) = 0.0;
@@ -50,6 +50,6 @@ void light() {
 	float ndh = max(dot(NORMAL, half_vec), 0.0);
 	float spec = smoothstep(0.92, 0.96, ndh) * specular_strength * atten;
 
-	DIFFUSE_LIGHT += (shaded * LIGHT_COLOR / PI) + rim * LIGHT_COLOR * 0.45;
-	SPECULAR_LIGHT += vec3(spec) * LIGHT_COLOR;
+	DIFFUSE_LIGHT += (shaded * LIGHT_COLOR / PI) + rim * LIGHT_COLOR * 0.35;
+	SPECULAR_LIGHT += vec3(spec * 0.22) * LIGHT_COLOR;
 }
