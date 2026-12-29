@@ -256,7 +256,15 @@ void AAlexCharacter::OnThrowSpear()
 
 	const FRotator AimRot = FollowCamera ? FollowCamera->GetComponentRotation() : GetActorRotation();
 	const FVector AimDir = AimRot.Vector().GetSafeNormal();
-	const FVector SpawnLoc = GetActorLocation() + AimDir * 110.0f + FVector(0.0f, 0.0f, 60.0f);
+	const FVector MuzzleOrigin = GetActorLocation() + FVector(0.0f, 0.0f, 60.0f);
+	FVector SpawnLoc = MuzzleOrigin + AimDir * 110.0f;
+	FHitResult WallHit;
+	FCollisionQueryParams SpearSpawnTrace(SCENE_QUERY_STAT(AlexSpearSpawn), false, this);
+	if (GetWorld()->LineTraceSingleByChannel(WallHit, MuzzleOrigin, SpawnLoc, ECC_Visibility, SpearSpawnTrace))
+	{
+		const float SafeDist = FMath::Max(0.0f, WallHit.Distance - 16.0f);
+		SpawnLoc = MuzzleOrigin + AimDir * SafeDist;
+	}
 	FActorSpawnParameters Params;
 	Params.Instigator = this;
 	Params.Owner = this;
