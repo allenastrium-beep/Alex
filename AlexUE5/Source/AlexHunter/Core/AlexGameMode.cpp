@@ -8,6 +8,7 @@
 AAlexGameMode::AAlexGameMode()
 {
 	DefaultPawnClass = AAlexCharacter::StaticClass();
+	WolfCompanionClass = AAlexBeastCharacter::StaticClass();
 }
 
 void AAlexGameMode::BeginPlay()
@@ -42,11 +43,14 @@ void AAlexGameMode::SpawnPersistentWolves()
 	for (int32 i = 0; i < GI->TamedWolves; ++i)
 	{
 		const FVector Offset(-320.0f + i * 320.0f, -260.0f, 50.0f);
-		FActorSpawnParameters Params;
-		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-		if (AAlexBeastCharacter* Wolf = GetWorld()->SpawnActor<AAlexBeastCharacter>(WolfCompanionClass, BaseLoc + Offset, FRotator::ZeroRotator, Params))
+		const FTransform SpawnTM(FRotator::ZeroRotator, BaseLoc + Offset);
+		if (AAlexBeastCharacter* Wolf = GetWorld()->SpawnActorDeferred<AAlexBeastCharacter>(
+			WolfCompanionClass, SpawnTM, nullptr, nullptr,
+			ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn))
 		{
+			Wolf->SpeciesRowName = FName("wolf");
 			Wolf->SetTamed(true);
+			Wolf->FinishSpawning(SpawnTM);
 		}
 	}
 }
