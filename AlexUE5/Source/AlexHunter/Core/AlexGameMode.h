@@ -10,6 +10,7 @@ class AAlexRunePortal;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHuntProgressChanged, int32, CurrentKills, int32, KillQuota);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPortalUnlocked);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCampaignVictory);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDied);
 
 UCLASS()
 class ALEXHUNTER_API AAlexGameMode : public AGameModeBase
@@ -42,6 +43,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FOnCampaignVictory OnCampaignVictory;
 
+	UPROPERTY(BlueprintAssignable, Category = "Events")
+	FOnPlayerDied OnPlayerDied;
+
 	UFUNCTION(BlueprintCallable, Category = "Hunt")
 	void NotifyBeastKilled(AAlexBeastCharacter* Beast);
 
@@ -49,9 +53,17 @@ public:
 	void NotifyWolfTamed();
 
 	UFUNCTION(BlueprintCallable, Category = "Hunt")
+	void NotifyPlayerDied();
+
+	UFUNCTION(BlueprintCallable, Category = "Hunt")
+	void RestartCurrentLevel();
+
+	UFUNCTION(BlueprintCallable, Category = "Hunt")
 	void TryEnterPortal();
 
 protected:
 	void UnlockPortal();
 	void SpawnPersistentWolves();
+
+	FTimerHandle RespawnTimerHandle;
 };

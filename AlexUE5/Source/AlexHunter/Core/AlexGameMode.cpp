@@ -109,6 +109,29 @@ void AAlexGameMode::UnlockPortal()
 	OnPortalUnlocked.Broadcast();
 }
 
+void AAlexGameMode::NotifyPlayerDied()
+{
+	OnPlayerDied.Broadcast();
+	if (GetWorld() && !GetWorldTimerManager().IsTimerActive(RespawnTimerHandle))
+	{
+		GetWorldTimerManager().SetTimer(RespawnTimerHandle, this, &AAlexGameMode::RestartCurrentLevel, 2.5f, false);
+	}
+}
+
+void AAlexGameMode::RestartCurrentLevel()
+{
+	GetWorldTimerManager().ClearTimer(RespawnTimerHandle);
+	UGameplayStatics::SetGamePaused(this, false);
+	if (UAlexGameInstance* GI = GetGameInstance<UAlexGameInstance>())
+	{
+		UGameplayStatics::OpenLevel(this, GI->GetCurrentLevel().MapPackageName);
+	}
+	else if (GetWorld())
+	{
+		UGameplayStatics::OpenLevel(this, FName(*GetWorld()->GetName()));
+	}
+}
+
 void AAlexGameMode::TryEnterPortal()
 {
 	if (!bPortalOpen)

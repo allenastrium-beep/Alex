@@ -378,5 +378,9 @@ void AAlexCharacter::ReceiveHuntDamage(float Amount)
 	{
 		bIsDead = true;
 		GetCharacterMovement()->DisableMovement();
+		if (AAlexGameMode* GM = GetWorld()->GetAuthGameMode<AAlexGameMode>())
+		{
+			GM->NotifyPlayerDied();
+		}
 	}
 }
