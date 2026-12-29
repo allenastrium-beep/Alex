@@ -94,6 +94,7 @@ func _setup() -> void:
 
 	_hp_label = Label3D.new()
 	_hp_label.position = Vector3(0, 2.35 * scale_factor, 0)
+	_hp_label.font = GameUI.make_cjk_font()
 	_hp_label.font_size = 34
 	_hp_label.outline_size = 8
 	_hp_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -305,6 +306,11 @@ func _tamed_ai(player: Node3D, delta: float) -> void:
 		var angle := float(idx - 1) * 0.9 + PI
 		var offset := Vector3(sin(angle), 0, cos(angle)) * 3.2
 		var follow_pos := player.global_position + offset
+		var flat_f := Vector2(follow_pos.x, follow_pos.z)
+		if flat_f.length() > _bounds:
+			flat_f = flat_f.normalized() * _bounds
+			follow_pos.x = flat_f.x
+			follow_pos.z = flat_f.y
 		var follow_dist := global_position.distance_to(follow_pos)
 		if _recalling and follow_dist <= 3.5:
 			_recalling = false
