@@ -32,6 +32,7 @@ var _anim_time := 0.0
 var _home := Vector3.ZERO
 var _bounds := 88.0
 var _rally_target: Animal = null
+var _recall_timer := 0.0
 
 var _rig: Dictionary = {}
 var _body: Node3D
@@ -115,6 +116,7 @@ func set_tamed(flag: bool) -> void:
 
 func rally_to(target: Animal) -> void:
 	_rally_target = target
+	_recall_timer = 0.0 if target != null else 4.0
 
 func _physics_process(delta: float) -> void:
 	_anim_time += delta
@@ -266,14 +268,20 @@ func _pick_wander() -> void:
 func _tamed_ai(player: Node3D, delta: float) -> void:
 	if not player:
 		return
-	var target := _rally_target
-	if target and (not is_instance_valid(target) or target.dead):
-		_rally_target = null
-		target = null
-	if not target:
-		target = _nearest_enemy(player)
+	_recall_timer = maxf(0.0, _recall_timer - delta)
+	var target: Animal = null
+	var engage_dist := 28.0
+	if _recall_timer <= 0.0:
+		target = _rally_target
+		if target and (not is_instance_valid(target) or target.dead):
+			_rally_target = null
+			target = null
+		if target:
+			engage_dist = 40.0
+		else:
+			target = _nearest_enemy(player)
 
-	if target and target.global_position.distance_to(player.global_position) < 28.0:
+	if target and target.global_position.distance_to(player.global_position) < engage_dist:
 		var dist := global_position.distance_to(target.global_position)
 		if dist > 2.2 * target.scale_factor:
 			_move_toward(target.global_position, speed * 1.25, delta)
