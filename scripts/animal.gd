@@ -32,7 +32,7 @@ var _anim_time := 0.0
 var _home := Vector3.ZERO
 var _bounds := 88.0
 var _rally_target: Animal = null
-var _recall_timer := 0.0
+var _recalling := false
 
 var _rig: Dictionary = {}
 var _body: Node3D
@@ -116,7 +116,7 @@ func set_tamed(flag: bool) -> void:
 
 func rally_to(target: Animal) -> void:
 	_rally_target = target
-	_recall_timer = 0.0 if target != null else 4.0
+	_recalling = target == null
 
 func get_head_world_pos() -> Vector3:
 	var head := _joints.get("head") as Node3D
@@ -274,10 +274,9 @@ func _pick_wander() -> void:
 func _tamed_ai(player: Node3D, delta: float) -> void:
 	if not player:
 		return
-	_recall_timer = maxf(0.0, _recall_timer - delta)
 	var target: Animal = null
 	var engage_dist := 28.0
-	if _recall_timer <= 0.0:
+	if not _recalling:
 		target = _rally_target
 		if target and (not is_instance_valid(target) or target.dead):
 			_rally_target = null
@@ -306,8 +305,11 @@ func _tamed_ai(player: Node3D, delta: float) -> void:
 		var angle := float(idx - 1) * 0.9 + PI
 		var offset := Vector3(sin(angle), 0, cos(angle)) * 3.2
 		var follow_pos := player.global_position + offset
-		if global_position.distance_to(follow_pos) > 2.0:
-			_move_toward(follow_pos, speed * 1.15, delta)
+		var follow_dist := global_position.distance_to(follow_pos)
+		if _recalling and follow_dist <= 3.5:
+			_recalling = false
+		if follow_dist > 2.0:
+			_move_toward(follow_pos, speed * (1.45 if _recalling else 1.15), delta)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, 18.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 18.0 * delta)
