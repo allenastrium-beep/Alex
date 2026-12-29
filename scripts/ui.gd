@@ -32,17 +32,20 @@ var _boss_name: Label
 var _boss_fill: ColorRect
 var _ending_stats: Label
 
+static var _cjk_font: SystemFont = null
 var _cjk_theme: Theme
 
 static func make_cjk_font() -> SystemFont:
-	var sf := SystemFont.new()
-	sf.font_names = PackedStringArray([
-		"Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei",
-		"PingFang SC", "Hiragino Sans GB", "WenQuanYi Micro Hei", "sans-serif"
-	])
-	sf.font_weight = 500
-	sf.multichannel_signed_distance_field = false
-	return sf
+	if _cjk_font == null:
+		var sf := SystemFont.new()
+		sf.font_weight = 500
+		sf.multichannel_signed_distance_field = false
+		sf.font_names = PackedStringArray([
+			"Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei",
+			"PingFang SC", "Hiragino Sans GB", "WenQuanYi Micro Hei", "sans-serif"
+		])
+		_cjk_font = sf
+	return _cjk_font
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
