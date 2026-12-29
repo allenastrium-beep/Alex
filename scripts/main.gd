@@ -460,6 +460,7 @@ func try_enter_gate() -> void:
 func _next_level() -> void:
 	if Game.is_last():
 		_ending = true
+		get_tree().paused = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		SFX.play("portal", -2.0)
 		_ui.show_ending()
