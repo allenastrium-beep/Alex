@@ -513,10 +513,11 @@ func take_damage(amount: float) -> void:
 	if dead:
 		return
 	if _invuln_timer > 0.0:
-		# 完美闪避奖励
-		stamina = minf(max_stamina, stamina + 28.0)
-		SFX.play("crit", -5.0, 1.25)
-		VFX.spawn_floating_text(get_tree().current_scene, global_position + Vector3(0, 2.1, 0), "完美闪避！", Color(0.55, 0.95, 1.0), 46)
+		if rolling:
+			# 翻滚无敌帧内触发完美闪避奖励
+			stamina = minf(max_stamina, stamina + 28.0)
+			SFX.play("crit", -5.0, 1.25)
+			VFX.spawn_floating_text(get_tree().current_scene, global_position + Vector3(0, 2.1, 0), "完美闪避！", Color(0.55, 0.95, 1.0), 46)
 		return
 	hp = maxf(0.0, hp - amount)
 	_hit_flash = 1.0
