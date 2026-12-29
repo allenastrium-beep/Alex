@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 	# 检测是否命中巨兽
 	for n in get_tree().get_nodes_in_group("animals"):
 		var a := n as Animal
-		if not a or a.dead or a.tamed:
+		if not a or a.dead or a.tamed or a.species_id == "wolf":
 			continue
 		var hit_center := a.global_position + Vector3(0, 1.1 * a.scale_factor, 0)
 		var hit_r := 1.25 * a.scale_factor

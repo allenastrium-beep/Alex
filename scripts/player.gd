@@ -137,7 +137,7 @@ func _try_attack() -> void:
 	var hit_any := false
 	for n in get_tree().get_nodes_in_group("animals"):
 		var a := n as Animal
-		if not a or a.dead or a.tamed:
+		if not a or a.dead or a.tamed or a.species_id == "wolf":
 			continue
 		var to := a.global_position - global_position
 		to.y = 0
@@ -269,7 +269,7 @@ func _find_assist_target(max_dist: float) -> Animal:
 	var fwd := _get_aim_flat_dir()
 	for n in get_tree().get_nodes_in_group("animals"):
 		var a := n as Animal
-		if not a or a.dead or a.tamed:
+		if not a or a.dead or a.tamed or a.species_id == "wolf":
 			continue
 		var to := a.global_position - global_position
 		var dist := to.length()

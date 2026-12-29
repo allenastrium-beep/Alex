@@ -390,7 +390,7 @@ func _animate_rig(_delta: float, horiz_speed: float) -> void:
 		trunk_1.rotation.x = cos(_anim_time * 2.4) * 0.28
 
 func take_damage(amount: float, from = null, is_crit := false) -> void:
-	if dead:
+	if dead or species_id == "wolf":
 		return
 	hp = maxf(0.0, hp - amount)
 	_hit_flash = 1.0
