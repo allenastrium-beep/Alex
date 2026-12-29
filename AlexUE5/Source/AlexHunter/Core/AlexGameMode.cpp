@@ -1,0 +1,130 @@
+#include "Core/AlexGameMode.h"
+#include "Core/AlexGameInstance.h"
+#include "Character/AlexCharacter.h"
+#include "AI/AlexBeastCharacter.h"
+#include "World/AlexRunePortal.h"
+#include "Kismet/GameplayStatics.h"
+
+AAlexGameMode::AAlexGameMode()
+{
+	DefaultPawnClass = AAlexCharacter::StaticClass();
+}
+
+void AAlexGameMode::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (UAlexGameInstance* GI = GetGameInstance<UAlexGameInstance>())
+	{
+		LevelQuota = GI->GetCurrentLevel().KillQuota;
+		LevelKills = 0;
+		bPortalOpen = false;
+		SpawnPersistentWolves();
+
+		if (LevelQuota == 0 && GI->TamedWolves >= 3)
+		{
+			UnlockPortal();
+		}
+	}
+}
+
+void AAlexGameMode::SpawnPersistentWolves()
+{
+	UAlexGameInstance* GI = GetGameInstance<UAlexGameInstance>();
+	if (!GI || !WolfCompanionClass || GI->TamedWolves <= 0)
+	{
+		return;
+	}
+
+	APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(this, 0);
+	const FVector BaseLoc = PlayerPawn ? PlayerPawn->GetActorLocation() : FVector::ZeroVector;
+
+	for (int32 i = 0; i < GI->TamedWolves; ++i)
+	{
+		const FVector Offset(-320.0f + i * 320.0f, -260.0f, 50.0f);
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+		if (AAlexBeastCharacter* Wolf = GetWorld()->SpawnActor<AAlexBeastCharacter>(WolfCompanionClass, BaseLoc + Offset, FRotator::ZeroRotator, Params))
+		{
+			Wolf->SetTamed(true);
+		}
+	}
+}
+
+void AAlexGameMode::NotifyBeastKilled(AAlexBeastCharacter* Beast)
+{
+	if (!Beast || Beast->bTamed)
+	{
+		return;
+	}
+
+	++LevelKills;
+	if (UAlexGameInstance* GI = GetGameInstance<UAlexGameInstance>())
+	{
+		GI->TotalKills++;
+		GI->MeatCount += Beast->MeatReward;
+	}
+
+	OnHuntProgressChanged.Broadcast(LevelKills, LevelQuota);
+
+	if (LevelQuota > 0 && LevelKills >= LevelQuota && !bPortalOpen)
+	{
+		UnlockPortal();
+	}
+}
+
+void AAlexGameMode::NotifyWolfTamed()
+{
+	UAlexGameInstance* GI = GetGameInstance<UAlexGameInstance>();
+	if (!GI)
+	{
+		return;
+	}
+
+	GI->TamedWolves++;
+	if (LevelQuota == 0 && GI->TamedWolves >= 3 && !bPortalOpen)
+	{
+		UnlockPortal();
+	}
+}
+
+void AAlexGameMode::UnlockPortal()
+{
+	bPortalOpen = true;
+
+	TArray<AActor*> Portals;
+	UGameplayStatics::GetAllActorsOfClass(this, AAlexRunePortal::StaticClass(), Portals);
+	for (AActor* Actor : Portals)
+	{
+		if (AAlexRunePortal* Portal = Cast<AAlexRunePortal>(Actor))
+		{
+			Portal->ActivatePortal();
+		}
+	}
+
+	OnPortalUnlocked.Broadcast();
+}
+
+void AAlexGameMode::TryEnterPortal()
+{
+	if (!bPortalOpen)
+	{
+		return;
+	}
+
+	UAlexGameInstance* GI = GetGameInstance<UAlexGameInstance>();
+	if (!GI)
+	{
+		return;
+	}
+
+	if (GI->IsLastLevel())
+	{
+		UGameplayStatics::SetGamePaused(this, true);
+		OnCampaignVictory.Broadcast();
+		return;
+	}
+
+	GI->AdvanceLevel();
+	UGameplayStatics::OpenLevel(this, GI->GetCurrentLevel().MapPackageName);
+}
