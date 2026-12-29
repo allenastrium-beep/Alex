@@ -7,13 +7,14 @@ config_version=5
 [application]
 
 config/name="Alex · 远古猎人"
-config/description="宫崎骏画风的远古冰河时代狩猎游戏：Alex 与驯服的狼在极地、高山与热带雨林中狩猎已灭绝的巨兽。"
+config/description="宫崎骏画风的 3D 远古冰河时代奇幻狩猎游戏：Alex 与灵魂狼群在营地、极地、高山与雨林中狩猎史前巨兽。"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
 
 [autoload]
 
 Game="*res://scripts/game_state.gd"
+SFX="*res://scripts/audio_manager.gd"
 
 [display]
 
