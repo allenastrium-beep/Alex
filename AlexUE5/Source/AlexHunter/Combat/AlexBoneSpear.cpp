@@ -29,6 +29,10 @@ AAlexBoneSpear::AAlexBoneSpear()
 void AAlexBoneSpear::BeginPlay()
 {
 	Super::BeginPlay();
+	if (AActor* Inst = GetInstigator())
+	{
+		CollisionSphere->IgnoreActorWhenMoving(Inst, true);
+	}
 	CollisionSphere->OnComponentHit.AddDynamic(this, &AAlexBoneSpear::OnSpearHit);
 }
 

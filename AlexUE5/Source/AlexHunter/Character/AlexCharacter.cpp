@@ -241,11 +241,13 @@ void AAlexCharacter::OnThrowSpear()
 		PlayAnimMontage(ThrowSpearMontage);
 	}
 
-	const FVector SpawnLoc = GetActorLocation() + GetActorForwardVector() * 110.0f + FVector(0.0f, 0.0f, 60.0f);
 	const FRotator AimRot = FollowCamera ? FollowCamera->GetComponentRotation() : GetActorRotation();
+	const FVector AimDir = AimRot.Vector().GetSafeNormal();
+	const FVector SpawnLoc = GetActorLocation() + AimDir * 110.0f + FVector(0.0f, 0.0f, 60.0f);
 	FActorSpawnParameters Params;
 	Params.Instigator = this;
 	Params.Owner = this;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	GetWorld()->SpawnActor<AAlexBoneSpear>(BoneSpearClass, SpawnLoc, AimRot, Params);
 }
 
