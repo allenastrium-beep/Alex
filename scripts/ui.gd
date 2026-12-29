@@ -6,6 +6,8 @@ signal start_requested
 signal retry_requested
 signal restart_requested
 signal resume_requested
+signal pause_toggled
+signal quick_restart_requested
 
 var _title_overlay: ColorRect
 var _hud_root: Control
@@ -31,12 +33,21 @@ var _boss_fill: ColorRect
 var _ending_stats: Label
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_hud()
 	_build_title_screen()
 	_build_pause_screen()
 	_build_death_screen()
 	_build_ending_screen()
 	set_mode_title(not Game.started)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not Game.started:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		pause_toggled.emit()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_R:
+		quick_restart_requested.emit()
 
 func _styled_panel(bg := Color(0.08, 0.10, 0.13, 0.72), border := Color(0.85, 0.76, 0.52, 0.65)) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()

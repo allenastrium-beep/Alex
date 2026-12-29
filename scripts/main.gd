@@ -382,6 +382,8 @@ func _build_ui(lvl: Dictionary) -> void:
 	_ui.resume_requested.connect(_resume_game)
 	_ui.retry_requested.connect(_retry_level)
 	_ui.restart_requested.connect(_restart_game)
+	_ui.pause_toggled.connect(_toggle_pause)
+	_ui.quick_restart_requested.connect(_on_quick_restart)
 	_player.combo_changed.connect(_ui.set_combo)
 
 func _setup_cameras() -> void:
@@ -470,19 +472,19 @@ func _on_player_died() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_ui.show_death()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not Game.started:
+func _toggle_pause() -> void:
+	if not Game.started or _dead or _ending:
 		return
-	if event.is_action_pressed("ui_cancel") and not _dead and not _ending:
-		_paused = not _paused
-		get_tree().paused = _paused
-		_ui.set_paused(_paused)
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _paused else Input.MOUSE_MODE_CAPTURED
-	elif (_dead or _ending) and event is InputEventKey and event.pressed and event.keycode == KEY_R:
-		if _dead:
-			_retry_level()
-		else:
-			_restart_game()
+	_paused = not _paused
+	get_tree().paused = _paused
+	_ui.set_paused(_paused)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _paused else Input.MOUSE_MODE_CAPTURED
+
+func _on_quick_restart() -> void:
+	if _dead:
+		_retry_level()
+	elif _ending:
+		_restart_game()
 
 func _compute_compass_text() -> String:
 	if not _player:
