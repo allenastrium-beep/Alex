@@ -118,6 +118,12 @@ func rally_to(target: Animal) -> void:
 	_rally_target = target
 	_recall_timer = 0.0 if target != null else 4.0
 
+func get_head_world_pos() -> Vector3:
+	var head := _joints.get("head") as Node3D
+	if head and is_instance_valid(head):
+		return head.global_position
+	return global_position + Vector3(0, 1.3 * scale_factor, 0)
+
 func _physics_process(delta: float) -> void:
 	_anim_time += delta
 	if _hit_flash > 0.0:

@@ -69,8 +69,10 @@ func _physics_process(delta: float) -> void:
 			continue
 		var hit_center := a.global_position + Vector3(0, 1.1 * a.scale_factor, 0)
 		var hit_r := 1.25 * a.scale_factor
-		if next_pos.distance_to(hit_center) <= hit_r:
-			var is_crit := next_pos.y > hit_center.y + 0.25 * a.scale_factor
+		var head_pos := a.get_head_world_pos()
+		var head_hit := next_pos.distance_to(head_pos) <= 0.85 * a.scale_factor
+		if head_hit or next_pos.distance_to(hit_center) <= hit_r:
+			var is_crit := head_hit or next_pos.y > hit_center.y + 0.25 * a.scale_factor
 			var final_dmg := damage * (1.5 if is_crit else 1.0)
 			a.take_damage(final_dmg, owner_node, is_crit)
 			VFX.spawn_burst(get_tree().current_scene, next_pos,
