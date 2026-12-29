@@ -47,6 +47,16 @@ def import_species_datatable() -> None:
     unreal.log("Imported /Game/Data/DT_Species")
 
 
+def _dest_subpath(base_dir: Path, file_path: Path, root_game_path: str, include_stem: bool = False) -> str:
+    rel_parent = file_path.parent.relative_to(base_dir).as_posix()
+    parts = [root_game_path.rstrip("/")]
+    if rel_parent and rel_parent != ".":
+        parts.append(rel_parent)
+    if include_stem:
+        parts.append(file_path.stem)
+    return "/".join(parts)
+
+
 def import_skeletal_meshes() -> None:
     char_dir = RAW_ASSETS_DIR / "Characters"
     if not char_dir.exists():
@@ -62,7 +72,7 @@ def import_skeletal_meshes() -> None:
             opts.import_materials = True
             opts.import_textures = True
             opts.mesh_type_to_import = unreal.FBXImportType.FBXIT_SKELETAL_MESH
-            dest = f"/Game/Characters/{f.stem}"
+            dest = _dest_subpath(char_dir, f, "/Game/Characters", include_stem=True)
             tasks.append(_build_task(f, dest, opts))
 
     if tasks:
@@ -83,7 +93,7 @@ def import_nanite_static_meshes() -> None:
             opts.import_as_skeletal = False
             opts.static_mesh_import_data.combine_meshes = True
             opts.static_mesh_import_data.build_nanite = True
-            dest = f"/Game/Environment/{f.parent.name}"
+            dest = _dest_subpath(env_dir, f, "/Game/Environment")
             tasks.append(_build_task(f, dest, opts))
 
     if tasks:
@@ -99,7 +109,8 @@ def import_pbr_textures() -> None:
     tasks = []
     for ext in ("*.png", "*.tga", "*.exr"):
         for f in tex_dir.rglob(ext):
-            tasks.append(_build_task(f, f"/Game/Textures/{f.parent.name}"))
+            dest = _dest_subpath(tex_dir, f, "/Game/Textures")
+            tasks.append(_build_task(f, dest))
 
     if not tasks:
         return
