@@ -204,8 +204,17 @@ void AAlexCharacter::OnMeleeAttack()
 		}
 		const FVector To = Beast->GetActorLocation() - GetActorLocation();
 		const float Dist = To.Size2D();
-		if (Dist < Reach + 70.0f * Beast->GetActorScale3D().X && FVector::DotProduct(GetActorForwardVector(), To.GetSafeNormal2D()) > 0.15f)
+		if (FMath::Abs(To.Z) <= 220.0f && Dist < Reach + 70.0f * Beast->GetActorScale3D().X && FVector::DotProduct(GetActorForwardVector(), To.GetSafeNormal2D()) > 0.15f)
 		{
+			FHitResult ObstacleHit;
+			FCollisionQueryParams TraceParams(SCENE_QUERY_STAT(AlexMeleeLOS), false, this);
+			TraceParams.AddIgnoredActor(Beast);
+			const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 60.0f);
+			const FVector End = Beast->GetActorLocation() + FVector(0.0f, 0.0f, 60.0f);
+			if (GetWorld()->LineTraceSingleByChannel(ObstacleHit, Start, End, ECC_Visibility, TraceParams))
+			{
+				continue;
+			}
 			const bool bIsCrit = (ComboStep == 3) || (Beast->CurrentState == EAlexBeastState::Exhausted);
 			const float FinalDmg = BaseDmg * ((Beast->CurrentState == EAlexBeastState::Exhausted) ? 1.35f : 1.0f);
 			Beast->ApplyHuntDamage(FinalDmg, this, bIsCrit);
