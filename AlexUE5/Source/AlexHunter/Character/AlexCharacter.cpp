@@ -5,6 +5,7 @@
 #include "Core/AlexGameInstance.h"
 #include "Core/AlexGameMode.h"
 #include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "AbilitySystemComponent.h"
@@ -204,7 +205,10 @@ void AAlexCharacter::OnMeleeAttack()
 		}
 		const FVector To = Beast->GetActorLocation() - GetActorLocation();
 		const float Dist = To.Size2D();
-		if (FMath::Abs(To.Z) <= 220.0f && Dist < Reach + 70.0f * Beast->GetActorScale3D().X && FVector::DotProduct(GetActorForwardVector(), To.GetSafeNormal2D()) > 0.15f)
+		const float SelfHalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 90.0f;
+		const float BeastHalfH = Beast->GetCapsuleComponent() ? Beast->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 90.0f;
+		const float VerticalGap = FMath::Max(0.0f, FMath::Abs(To.Z) - (SelfHalfH + BeastHalfH));
+		if (VerticalGap <= 150.0f && Dist < Reach + 70.0f * Beast->GetActorScale3D().X && FVector::DotProduct(GetActorForwardVector(), To.GetSafeNormal2D()) > 0.15f)
 		{
 			FHitResult ObstacleHit;
 			FCollisionQueryParams TraceParams(SCENE_QUERY_STAT(AlexMeleeLOS), false, this);
