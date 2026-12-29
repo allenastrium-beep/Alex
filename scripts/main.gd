@@ -531,5 +531,7 @@ func _process(delta: float) -> void:
 		if _player.global_position.distance_to(_gate.global_position) < 4.2:
 			_next_level()
 
+	if _focus_target != null and not is_instance_valid(_focus_target):
+		_focus_target = null
 	if _ui and Game.started:
 		_ui.update_hud(_player, kills, quota, _compute_compass_text(), _focus_target)
